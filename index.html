@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>متجر القوة - مكملات غذائية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#10B981',
+                        accent: '#F59E0B',
+                        dark: '#0F172A',
+                        darker: '#020617',
+                        card: '#1E293B',
+                        cardHover: '#334155',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Cairo', sans-serif; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0F172A; }
+        ::-webkit-scrollbar-thumb { background: #10B981; border-radius: 10px; }
+        
+        .hero-bg {
+            background: linear-gradient(135deg, rgba(15,23,42,0.95) 0%, rgba(15,23,42,0.7) 100%),
+                        url('http://static.photos/fitness/1200x630/55');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .glow-green {
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .glow-amber {
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .product-card:hover .product-img {
+            transform: scale(1.08);
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(16, 185, 129, 0.15);
+        }
+
+        .discount-badge {
+            animation: pulse-badge 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-badge {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .float-anim {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide-up {
+            animation: slideUp 0.6s ease-out forwards;
+        }
+
+        .category-btn.active {
+            background: linear-gradient(135deg, #10B981, #059669);
+            color: white;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .cart-count {
+            animation: slideUp 0.3s ease-out;
+        }
+
+        .toast {
+            animation: slideIn 0.4s ease-out, slideOut 0.4s ease-in 2.6s forwards;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes slideOut {
+            from { transform: translateX(0); opacity: 1; }
+            to { transform: translateX(100%); opacity: 0; }
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #10B981, #F59E0B);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-glass {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #10B981, #34D399);
+        }
+    </style>
+</head>
+<body class="bg-darker text-white overflow-x-hidden">
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-24 left-4 z-[100] flex flex-col gap-3"></div>
+
+    <!-- Navbar -->
+    <nav class="nav-glass fixed top-0 w-full z-50 border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br from-primary to-emerald-600 rounded-xl flex items-center justify-center glow-green">
+                        <i data-lucide="dumbbell" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold gradient-text">متجر القوة</h1>
+                        <p class="text-[10px] sm:text-xs text-gray-400">POWER STORE</p>
+                    </div>
+                </div>
+
+                <!-- Desktop Nav -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#home" class="text-primary font-semibold hover:text-primary transition">الرئيسية</a>
+                    <a href="#products" class="text-gray-300 hover:text-primary transition">المنتجات</a>
+                    <a href="#offers" class="text-gray-300 hover:text-primary transition">العروض</a>
+                    <a href="#categories" class="text-gray-300 hover:text-primary transition">التصنيفات</a>
+                    <a href="#contact" class="text-gray-300 hover:text-primary transition">تواصل معنا</a>
+                    <a href="admin.html" class="text-gray-300 hover:text-primary transition flex items-center gap-1"><i data-lucide="settings" class="w-4 h-4"></i> لوحة التحكم</a>
+                </div>
+
+                <!-- Cart & Mobile Menu -->
+                <div class="flex items-center gap-4">
+                    <!-- Search -->
+                    <button onclick="toggleSearch()" class="p-2 rounded-lg hover:bg-white/10 transition">
+                        <i data-lucide="search" class="w-5 h-5 text-gray-300"></i>
+                    </button>
+                    <!-- Cart -->
+                    <button onclick="toggleCart()" class="relative p-2 rounded-lg hover:bg-white/10 transition">
+                        <i data-lucide="shopping-cart" class="w-5 h-5 text-gray-300"></i>
+                        <span id="cart-badge" class="absolute -top-1 -left-1 bg-accent text-dark text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center cart-count hidden">0</span>
+                    </button>
+                    <!-- Mobile Menu -->
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-lg hover:bg-white/10 transition">
+                        <i data-lucide="menu" class="w-5 h-5 text-gray-300" id="menu-icon"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Bar -->
+        <div id="search-bar" class="hidden border-t border-white/5 bg-dark/90 backdrop-blur-xl">
+            <div class="max-w-7xl mx-auto px-4 py-4">
+                <div class="relative">
+                    <i data-lucide="search" class="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400"></i>
+                    <input type="text" id="search-input" oninput="searchProducts()" placeholder="ابحث عن منتج..." class="w-full bg-card border border-white/10 rounded-xl pr-12 pl-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-white/5 bg-dark/95 backdrop-blur-xl">
+            <div class="px-4 py-4 flex flex-col gap-3">
+                <a href="#home" onclick="toggleMobileMenu()" class="py-2 px-4 rounded-lg text-primary font-semibold hover:bg-white/5">الرئيسية</a>
+                <a href="#products" onclick="toggleMobileMenu()" class="py-2 px-4 rounded-lg text-gray-300 hover:bg-white/5">المنتجات</a>
+                <a href="#offers" onclick="toggleMobileMenu()" class="py-2 px-4 rounded-lg text-gray-300 hover:bg-white/5">العروض</a>
+                <a href="#categories" onclick="toggleMobileMenu()" class="py-2 px-4 rounded-lg text-gray-300 hover:bg-white/5">التصنيفات</a>
+                <a href="#contact" onclick="toggleMobileMenu()" class="py-2 px-4 rounded-lg text-gray-300 hover:bg-white/5">تواصل معنا</a>
+                <a href="admin.html" onclick="toggleMobileMenu()" class="py-2 px-4 rounded-lg text-primary font-semibold hover:bg-white/5 flex items-center gap-1"><i data-lucide="settings" class="w-4 h-4"></i> لوحة التحكم</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed top-0 left-0 w-full h-full z-[60] hidden">
+        <div class="absolute inset-0 bg-black/60" onclick="toggleCart()"></div>
+        <div class="absolute top-0 left-0 h-full w-full max-w-md bg-dark border-r border-white/10 transform transition-transform duration-300 flex flex-col">
+            <div class="flex items-center justify-between p-6 border-b border-white/10">
+                <h3 class="text-xl font-bold">🛒 سلة التسوق</h3>
+                <button onclick="toggleCart()" class="p-2 rounded-lg hover:bg-white/10 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <div id="empty-cart" class="flex flex-col items-center justify-center h-full text-gray-400">
+                    <i data-lucide="shopping-bag" class="w-16 h-16 mb-4 opacity-30"></i>
+                    <p class="text-lg">سلة التسوق فارغة</p>
+                    <p class="text-sm mt-1">أضف منتجات لبدء التسوق</p>
+                </div>
+            </div>
+            <div id="cart-footer" class="hidden border-t border-white/10 p-6 space-y-4">
+                <div class="flex justify-between text-lg">
+                    <span class="text-gray-400">المجموع:</span>
+                    <span id="cart-total" class="font-bold text-primary text-xl">0 ر.س</span>
+                </div>
+                <div class="flex justify-between text-sm">
+                    <span class="text-gray-500">التوفير:</span>
+                    <span id="cart-savings" class="font-semibold text-accent">0 ر.س</span>
+                </div>
+                <button onclick="checkout()" class="w-full bg-gradient-to-l from-primary to-emerald-600 text-white font-bold py-4 rounded-xl hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 flex items-center justify-center gap-2">
+                    <i data-lucide="credit-card" class="w-5 h-5"></i>
+                    إتمام الشراء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-bg min-h-screen flex items-center relative pt-20">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-darker/50 to-darker"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 py-20">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="space-y-6 sm:space-y-8">
+                    <div class="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-2 text-primary text-sm font-semibold">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        خصومات تصل إلى 50%
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl lg:text-7xl font-black leading-tight">
+                        اكتشف قوتك
+                        <span class="gradient-text block">الحقيقية</span>
+                    </h1>
+                    <p class="text-gray-400 text-lg sm:text-xl leading-relaxed max-w-lg">
+                        مكملات غذائية عالية الجودة من أشهر العلامات التجارية العالمية. غذّي جسمك وحقق أهدافك الرياضية.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <a href="#products" class="bg-gradient-to-l from-primary to-emerald-600 text-white font-bold py-4 px-8 rounded-xl hover:shadow-lg hover:shadow-primary/25 transition-all duration-300 flex items-center justify-center gap-2 glow-green">
+                            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                            تسوق الآن
+                        </a>
+                        <a href="#offers" class="bg-white/5 border border-white/10 text-white font-semibold py-4 px-8 rounded-xl hover:bg-white/10 transition-all duration-300 flex items-center justify-center gap-2">
+                            <i data-lucide="percent" class="w-5 h-5 text-accent"></i>
+                            العروض الحصرية
+                        </a>
+                    </div>
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-4 pt-6">
+                        <div class="text-center sm:text-right">
+                            <p class="text-2xl sm:text-3xl font-black text-primary">+500</p>
+                            <p class="text-xs sm:text-sm text-gray-400">منتج متوفر</p>
+                        </div>
+                        <div class="text-center">
+                            <p class="text-2xl sm:text-3xl font-black text-accent">+10K</p>
+                            <p class="text-xs sm:text-sm text-gray-400">عميل سعيد</p>
+                        </div>
+                        <div class="text-center sm:text-left">
+                            <p class="text-2xl sm:text-3xl font-black text-emerald-400">50%</p>
+                            <p class="text-xs sm:text-sm text-gray-400">أقصى خصم</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="hidden lg:flex justify-center">
+                    <div class="relative">
+                        <div class="w-80 h-80 rounded-full bg-gradient-to-br from-primary/20 to-accent/10 flex items-center justify-center float-anim">
+                            <div class="w-64 h-64 rounded-full bg-gradient-to-br from-primary/30 to-accent/20 flex items-center justify-center">
+                                <img src="http://static.photos/fitness/640x360/77" alt="مكملات غذائية" class="w-56 h-56 object-cover rounded-full border-4 border-primary/30">
+                            </div>
+                        </div>
+                        <!-- Floating badges -->
+                        <div class="absolute top-4 -right-4 bg-card border border-white/10 rounded-xl px-4 py-2 float-anim" style="animation-delay: 0.5s">
+                            <p class="text-accent font-bold">⚡ طاقة عالية</p>
+                        </div>
+                        <div class="absolute bottom-10 -left-8 bg-card border border-white/10 rounded-xl px-4 py-2 float-anim" style="animation-delay: 1s">
+                            <p class="text-primary font-bold">💪 بروتين نقي</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section id="categories" class="py-20 bg-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl sm:text-4xl font-black mb-3">تصفح حسب <span class="gradient-text">التصنيف</span></h2>
+                <p class="text-gray-400 text-lg">اختر التصنيف المناسب لك</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                <button onclick="filterProducts('all')" class="category-btn active group bg-card border border-white/5 rounded-2xl p-6 text-center hover:border-primary/30 transition-all duration-300">
+                    <div class="w-14 h-14 mx-auto mb-3 bg-gradient-to-br from-primary/20 to-primary/5 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i data-lucide="layout-grid" class="w-7 h-7 text-primary"></i>
+                    </div>
+                    <p class="font-semibold text-sm">الكل</p>
+                </button>
+                <button onclick="filterProducts('protein')" class="category-btn group bg-card border border-white/5 rounded-2xl p-6 text-center hover:border-primary/30 transition-all duration-300">
+                    <div class="w-14 h-14 mx-auto mb-3 bg-gradient-to-br from-blue-500/20 to-blue-500/5 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i data-lucide="beef" class="w-7 h-7 text-blue-400"></i>
+                    </div>
+                    <p class="font-semibold text-sm">بروتين</p>
+                </button>
+                <button onclick="filterProducts('vitamins')" class="category-btn group bg-card border border-white/5 rounded-2xl p-6 text-center hover:border-primary/30 transition-all duration-300">
+                    <div class="w-14 h-14 mx-auto mb-3 bg-gradient-to-br from-yellow-500/20 to-yellow-500/5 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i data-lucide="sun" class="w-7 h-7 text-yellow-400"></i>
+                    </div>
+                    <p class="font-semibold text-sm">فيتامينات</p>
+                </button>
+                <button onclick="filterProducts('preworkout')" class="category-btn group bg-card border border-white/5 rounded-2xl p-6 text-center hover:border-primary/30 transition-all duration-300">
+                    <div class="w-14 h-14 mx-auto mb-3 bg-gradient-to-br from-red-500/20 to-red-500/5 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i data-lucide="zap" class="w-7 h-7 text-red-400"></i>
+                    </div>
+                    <p class="font-semibold text-sm">قبل التمرين</p>
+                </button>
+                <button onclick="filterProducts('weight')" class="category-btn group bg-card border border-white/5 rounded-2xl p-6 text-center hover:border-primary/30 transition-all duration-300">
+                    <div class="w-14 h-14 mx-auto mb-3 bg-gradient-to-br from-purple-500/20 to-purple-500/5 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i data-lucide="scale" class="w-7 h-7 text-purple-400"></i>
+                    </div>
+                    <p class="font-semibold text-sm">زيادة الوزن</p>
+                </button>
+                <button onclick="filterProducts('amino')" class="category-btn group bg-card border border-white/5 rounded-2xl p-6 text-center hover:border-primary/30 transition-all duration-300">
+                    <div class="w-14 h-14 mx-auto mb-3 bg-gradient-to-br from-pink-500/20 to-pink-500/5 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i data-lucide="flask-conical" class="w-7 h-7 text-pink-400"></i>
+                    </div>
+                    <p class="font-semibold text-sm">أحماض أمينية</p>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Section -->
+    <section id="products" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl sm:text-4xl font-black mb-3">منتجاتنا <span class="gradient-text">المميزة</span></h2>
+                <p class="text-gray-400 text-lg">اختر من أفضل المكملات الغذائية</p>
+            </div>
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                <!-- Products will be rendered here -->
+            </div>
+            <div id="no-results" class="hidden text-center py-20">
+                <i data-lucide="search-x" class="w-16 h-16 mx-auto mb-4 text-gray-600"></i>
+                <p class="text-xl text-gray-400">لم يتم العثور على منتجات</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Special Offers Banner -->
+    <section id="offers" class="py-20 bg-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-gradient-to-l from-primary/10 via-card to-accent/10 border border-white/5 rounded-3xl p-8 sm:p-12 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl"></div>
+                <div class="absolute bottom-0 right-0 w-64 h-64 bg-accent/10 rounded-full blur-3xl"></div>
+                <div class="relative z-10 text-center space-y-6">
+                    <div class="inline-flex items-center gap-2 bg-accent/20 border border-accent/30 rounded-full px-5 py-2 text-accent font-bold discount-badge">
+                        <i data-lucide="flame" class="w-5 h-5"></i>
+                        عرض محدود - لا تفوت الفرصة!
+                    </div>
+                    <h2 class="text-3xl sm:text-5xl font-black">
+                        خصم <span class="text-accent">50%</span> على جميع المنتجات
+                    </h2>
+                    <p class="text-gray-400 text-lg max-w-2xl mx-auto">
+                        لفترة محدودة فقط! احصل على أفضل المكملات الغذائية بأسعار لا تُقاوم. العرض ينتهي قريباً!
+                    </p>
+                    <!-- Countdown -->
+                    <div class="flex justify-center gap-4 sm:gap-6" id="countdown">
+                        <div class="bg-darker/80 border border-white/10 rounded-2xl p-4 sm:p-6 min-w-[80px]">
+                            <p id="countdown-days" class="text-2xl sm:text-4xl font-black text-accent">03</p>
+                            <p class="text-xs sm:text-sm text-gray-400 mt-1">أيام</p>
+                        </div>
+                        <div class="bg-darker/80 border border-white/10 rounded-2xl p-4 sm:p-6 min-w-[80px]">
+                            <p id="countdown-hours" class="text-2xl sm:text-4xl font-black text-primary">12</p>
+                            <p class="text-xs sm:text-sm text-gray-400 mt-1">ساعات</p>
+                        </div>
+                        <div class="bg-darker/80 border border-white/10 rounded-2xl p-4 sm:p-6 min-w-[80px]">
+                            <p id="countdown-minutes" class="text-2xl sm:text-4xl font-black text-emerald-400">45</p>
+                            <p class="text-xs sm:text-sm text-gray-400 mt-1">دقائق</p>
+                        </div>
+                        <div class="bg-darker/80 border border-white/10 rounded-2xl p-4 sm:p-6 min-w-[80px]">
+                            <p id="countdown-seconds" class="text-2xl sm:text-4xl font-black text-blue-400">30</p>
+                            <p class="text-xs sm:text-sm text-gray-400 mt-1">ثواني</p>
+                        </div>
+                    </div>
+                    <a href="#products" class="inline-flex items-center gap-2 bg-gradient-to-l from-accent to-amber-600 text-dark font-bold py-4 px-10 rounded-xl hover:shadow-lg hover:shadow-accent/25 transition-all duration-300 glow-amber">
+                        <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                        استفد من العرض الآن
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-card border border-white/5 rounded-2xl p-6 text-center hover:border-primary/20 transition-all duration-300 group">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-primary/10 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i data-lucide="truck" class="w-8 h-8 text-primary"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">شحن مجاني</h3>
+                    <p class="text-gray-400 text-sm">على الطلبات فوق 200 ر.س</p>
+                </div>
+                <div class="bg-card border border-white/5 rounded-2xl p-6 text-center hover:border-primary/20 transition-all duration-300 group">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-accent/10 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i data-lucide="shield-check" class="w-8 h-8 text-accent"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">منتجات أصلية</h3>
+                    <p class="text-gray-400 text-sm">100% منتجات أصلية ومعتمدة</p>
+                </div>
+                <div class="bg-card border border-white/5 rounded-2xl p-6 text-center hover:border-primary/20 transition-all duration-300 group">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-emerald-500/10 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i data-lucide="rotate-ccw" class="w-8 h-8 text-emerald-400"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">إرجاع سهل</h3>
+                    <p class="text-gray-400 text-sm">إرجاع مجاني خلال 14 يوم</p>
+                </div>
+                <div class="bg-card border border-white/5 rounded-2xl p-6 text-center hover:border-primary/20 transition-all duration-300 group">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-blue-500/10 rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform">
+                        <i data-lucide="headphones" class="w-8 h-8 text-blue-400"></i>
+                    </div>
+                    <h3 class="font-bold text-lg mb-2">دعم 24/7</h3>
+                    <p class="text-gray-400 text-sm">فريق دعم متخصص على مدار الساعة</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 bg-dark">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl sm:text-4xl font-black mb-3">تواصل <span class="gradient-text">معنا</span></h2>
+                <p class="text-gray-400 text-lg">نحن هنا لمساعدتك</p>
+            </div>
+            <div class="grid lg:grid-cols-2 gap-12">
+                <div class="bg-card border border-white/5 rounded-2xl p-8">
+                    <form onsubmit="handleContact(event)" class="space-y-6">
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-gray-300">الاسم الكامل</label>
+                            <input type="text" required class="w-full bg-darker border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" placeholder="أدخل اسمك">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-gray-300">البريد الإلكتروني</label>
+                            <input type="email" required class="w-full bg-darker border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" placeholder="example@email.com">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold mb-2 text-gray-300">الرسالة</label>
+                            <textarea rows="4" required class="w-full bg-darker border border-white/10 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none" placeholder="اكتب رسالتك هنا..."></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-gradient-to-l from-primary to-emerald-600 text-white font-bold py-4 rounded-xl hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 flex items-center justify-center gap-2">
+                            <i data-lucide="send" class="w-5 h-5"></i>
+                            إرسال الرسالة
+                        </button>
+                    </form>
+                </div>
+                <div class="space-y-6">
+                    <div class="bg-card border border-white/5 rounded-2xl p-6 flex items-center gap-4 hover:border-primary/20 transition">
+                        <div class="w-14 h-14 bg-primary/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="phone" class="w-6 h-6 text-primary"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold">اتصل بنا</p>
+                            <p class="text-gray-400" dir="ltr">+966 50 123 4567</p>
+                        </div>
+                    </div>
+                    <div class="bg-card border border-white/5 rounded-2xl p-6 flex items-center gap-4 hover:border-primary/20 transition">
+                        <div class="w-14 h-14 bg-accent/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="mail" class="w-6 h-6 text-accent"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold">البريد الإلكتروني</p>
+                            <p class="text-gray-400">info@powerstore.sa</p>
+                        </div>
+                    </div>
+                    <div class="bg-card border border-white/5 rounded-2xl p-6 flex items-center gap-4 hover:border-primary/20 transition">
+                        <div class="w-14 h-14 bg-emerald-500/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="map-pin" class="w-6 h-6 text-emerald-400"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold">الموقع</p>
+                            <p class="text-gray-400">الرياض، المملكة العربية السعودية</p>
+                        </div>
+                    </div>
+                    <div class="bg-card border border-white/5 rounded-2xl p-6 flex items-center gap-4 hover:border-primary/20 transition">
+                        <div class="w-14 h-14 bg-blue-500/10 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="clock" class="w-6 h-6 text-blue-400"></i>
+                        </div>
+                        <div>
+                            <p class="font-bold">ساعات العمل</p>
+                            <p class="text-gray-400">السبت - الخميس: 9 ص - 11 م</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-darker border-t border-white/5 py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-gradient-to-br from-primary to-emerald-600 rounded-xl flex items-center justify-center">
+                            <i data-lucide="dumbbell" class="w-5 h-5 text-white"></i>
+                        </div>
+                        <h3 class="font-bold text-lg gradient-text">متجر القوة</h3>
+                    </div>
+                    <p class="text-gray-400 text-sm leading-relaxed">متجرك الموثوق للمكملات الغذائية عالية الجودة. نساعدك في تحقيق أهدافك الرياضية.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">روابط سريعة</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#home" class="hover:text-primary transition">الرئيسية</a></li>
+                        <li><a href="#products" class="hover:text-primary transition">المنتجات</a></li>
+                        <li><a href="#offers" class="hover:text-primary transition">العروض</a></li>
+                        <li><a href="#contact" class="hover:text-primary transition">تواصل معنا</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">التصنيفات</h4>
+                    <ul class="space-y-2 text-gray-400 text-sm">
+                        <li><a href="#" class="hover:text-primary transition">بروتين</a></li>
+                        <li><a href="#" class="hover:text-primary transition">فيتامينات</a></li>
+                        <li><a href="#" class="hover:text-primary transition">قبل التمرين</a></li>
+                        <li><a href="#" class="hover:text-primary transition">أحماض أمينية</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">تابعنا</h4>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-10 h-10 bg-card border border-white/5 rounded-lg flex items-center justify-center hover:bg-primary/10 hover:border-primary/30 transition">
+                            <i data-lucide="instagram" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-card border border-white/5 rounded-lg flex items-center justify-center hover:bg-primary/10 hover:border-primary/30 transition">
+                            <i data-lucide="twitter" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-card border border-white/5 rounded-lg flex items-center justify-center hover:bg-primary/10 hover:border-primary/30 transition">
+                            <i data-lucide="facebook" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-card border border-white/5 rounded-lg flex items-center justify-center hover:bg-primary/10 hover:border-primary/30 transition">
+                            <i data-lucide="youtube" class="w-5 h-5"></i>
+                        </a>
+                    </div>
+                    <div class="mt-4">
+                        <h5 class="font-semibold text-sm mb-2">طرق الدفع</h5>
+                        <div class="flex gap-2">
+                            <div class="bg-card border border-white/5 rounded px-3 py-1 text-xs text-gray-400">Visa</div>
+                            <div class="bg-card border border-white/5 rounded px-3 py-1 text-xs text-gray-400">MasterCard</div>
+                            <div class="bg-card border border-white/5 rounded px-3 py-1 text-xs text-gray-400">Mada</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white/5 pt-8 text-center text-gray-500 text-sm">
+                <p>© 2024 متجر القوة. جميع الحقوق محفوظة ❤️</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        // ===== DEFAULT PRODUCTS DATA =====
+        const defaultProducts = [
+            {
+                id: 1,
+                name: "واي بروتين جولد ستاندرد",
+                brand: "Optimum Nutrition",
+                price: 350,
+                originalPrice: 450,
+                discount: 22,
+                category: "protein",
+                image: "http://static.photos/education/640x360/10",
+                rating: 4.8,
+                reviews: 342,
+                badge: "الأكثر مبيعاً",
+                badgeColor: "primary",
+                weight: "2.27 كجم"
+            },
+            {
+                id: 2,
+                name: "كرياتين مونوهيدرات",
+                brand: "MuscleTech",
+                price: 120,
+                originalPrice: 180,
+                discount: 33,
+                category: "preworkout",
+                image: "http://static.photos/science/640x360/22",
+                rating: 4.9,
+                reviews: 215,
+                badge: "خصم خاص",
+                badgeColor: "accent",
+                weight: "300 جم"
+            },
+            {
+                id: 3,
+                name: "فيتامين D3 + K2",
+                brand: "NOW Foods",
+                price: 85,
+                originalPrice: 120,
+                discount: 29,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/33",
+                rating: 4.7,
+                reviews: 128,
+                badge: "مهم للصحة",
+                badgeColor: "emerald",
+                weight: "60 كبسولة"
+            },
+            {
+                id: 4,
+                name: "ماس جينر ألترا",
+                brand: "MuscleTech",
+                price: 280,
+                originalPrice: 380,
+                discount: 26,
+                category: "weight",
+                image: "http://static.photos/food/640x360/44",
+                rating: 4.5,
+                reviews: 89,
+                badge: "لزيادة الوزن",
+                badgeColor: "purple",
+                weight: "5.4 كجم"
+            },
+            {
+                id: 5,
+                name: "BCAA أحماض أمينية",
+                brand: "Scivation",
+                price: 140,
+                originalPrice: 200,
+                discount: 30,
+                category: "amino",
+                image: "http://static.photos/cosmetic/640x360/55",
+                rating: 4.6,
+                reviews: 176,
+                badge: "استرداد أسرع",
+                badgeColor: "pink",
+                weight: "400 جم"
+            },
+            {
+                id: 6,
+                name: "أوميغا 3 السمك",
+                brand: "Nordic Naturals",
+                price: 95,
+                originalPrice: 130,
+                discount: 27,
+                category: "vitamins",
+                image: "http://static.photos/blue/640x360/66",
+                rating: 4.8,
+                reviews: 203,
+                badge: "للقلب والدماغ",
+                badgeColor: "blue",
+                weight: "90 كبسولة"
+            },
+            {
+                id: 7,
+                name: "بروتين كازين",
+                brand: "Optimum Nutrition",
+                price: 290,
+                originalPrice: 370,
+                discount: 22,
+                category: "protein",
+                image: "http://static.photos/white/640x360/77",
+                rating: 4.4,
+                reviews: 95,
+                badge: "إطلاق بطيء",
+                badgeColor: "gray",
+                weight: "1.8 كجم"
+            },
+            {
+                id: 8,
+                name: "C4 قبل التمرين",
+                brand: "Cellucor",
+                price: 160,
+                originalPrice: 240,
+                discount: 33,
+                category: "preworkout",
+                image: "http://static.photos/red/640x360/88",
+                rating: 4.7,
+                reviews: 312,
+                badge: "طاقة فورية",
+                badgeColor: "red",
+                weight: "390 جم"
+            },
+            {
+                id: 9,
+                name: "زنك + ماغنيسيوم",
+                brand: "Optimum Nutrition",
+                price: 75,
+                originalPrice: 110,
+                discount: 32,
+                category: "vitamins",
+                image: "http://static.photos/green/640x360/99",
+                rating: 4.5,
+                reviews: 67,
+                badge: "للنوم والاسترداد",
+                badgeColor: "emerald",
+                weight: "60 كبسولة"
+            },
+            {
+                id: 10,
+                name: "بروتين نباتي",
+                brand: "Vega",
+                price: 220,
+                originalPrice: 300,
+                discount: 27,
+                category: "protein",
+                image: "http://static.photos/nature/640x360/11",
+                rating: 4.3,
+                reviews: 54,
+                badge: "نباتي 100%",
+                badgeColor: "primary",
+                weight: "1.2 كجم"
+            },
+            {
+                id: 11,
+                name: "جلوتامين L-Glutamine",
+                brand: "BSN",
+                price: 110,
+                originalPrice: 160,
+                discount: 31,
+                category: "amino",
+                image: "http://static.photos/yellow/640x360/22",
+                rating: 4.6,
+                reviews: 88,
+                badge: "للاسترداد",
+                badgeColor: "yellow",
+                weight: "300 جم"
+            },
+            {
+                id: 12,
+                name: "ماس جينر Serious Mass",
+                brand: "Optimum Nutrition",
+                price: 320,
+                originalPrice: 450,
+                discount: 29,
+                category: "weight",
+                image: "http://static.photos/restaurant/640x360/33",
+                rating: 4.7,
+                reviews: 145,
+                badge: "1250 سعرة!",
+                badgeColor: "accent",
+                weight: "5.9 كجم"
+            },
+            // ===== جميع الفيتامينات =====
+            {
+                id: 13,
+                name: "فيتامين A - ريتينول",
+                brand: "Solgar",
+                price: 95,
+                originalPrice: 140,
+                discount: 32,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/101",
+                rating: 4.7,
+                reviews: 89,
+                badge: "للبصر والجلد",
+                badgeColor: "orange",
+                weight: "100 كبسولة"
+            },
+            {
+                id: 14,
+                name: "فيتامين B Complex",
+                brand: "Nature's Bounty",
+                price: 110,
+                originalPrice: 160,
+                discount: 31,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/102",
+                rating: 4.8,
+                reviews: 215,
+                badge: "للطاقة والأعصاب",
+                badgeColor: "yellow",
+                weight: "75 كبسولة"
+            },
+            {
+                id: 15,
+                name: "فيتامين B12 - كوبالامين",
+                brand: "NOW Foods",
+                price: 65,
+                originalPrice: 95,
+                discount: 32,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/103",
+                rating: 4.9,
+                reviews: 178,
+                badge: "طاقة فورية",
+                badgeColor: "red",
+                weight: "100 قرص"
+            },
+            {
+                id: 16,
+                name: "فيتامين C - أسكوربيك أسيد",
+                brand: "Nature's Way",
+                price: 55,
+                originalPrice: 85,
+                discount: 35,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/104",
+                rating: 4.9,
+                reviews: 320,
+                badge: "الأكثر مبيعاً",
+                badgeColor: "primary",
+                weight: "250 قرص"
+            },
+            {
+                id: 17,
+                name: "فيتامين D3 - 5000 IU",
+                brand: "Sports Research",
+                price: 75,
+                originalPrice: 110,
+                discount: 32,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/105",
+                rating: 4.8,
+                reviews: 256,
+                badge: "مناعة قوية",
+                badgeColor: "blue",
+                weight: "120 كبسولة"
+            },
+            {
+                id: 18,
+                name: "فيتامين E - توكوفيرول",
+                brand: "Solgar",
+                price: 90,
+                originalPrice: 130,
+                discount: 31,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/106",
+                rating: 4.6,
+                reviews: 112,
+                badge: "مضاد أكسدة",
+                badgeColor: "amber",
+                weight: "100 كبسولة"
+            },
+            {
+                id: 19,
+                name: "فيتامين K2 - ميناكينون",
+                brand: "NOW Foods",
+                price: 105,
+                originalPrice: 150,
+                discount: 30,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/107",
+                rating: 4.7,
+                reviews: 95,
+                badge: "للعظام والقلب",
+                badgeColor: "emerald",
+                weight: "60 كبسولة"
+            },
+            {
+                id: 20,
+                name: "كالسيوم + D3 + K2",
+                brand: "Nature Made",
+                price: 120,
+                originalPrice: 175,
+                discount: 31,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/108",
+                rating: 4.8,
+                reviews: 198,
+                badge: "ثلاثي في واحد",
+                badgeColor: "primary",
+                weight: "90 كبسولة"
+            },
+            {
+                id: 21,
+                name: "بيوتين B7 - للشعر والأظافر",
+                brand: "Nature's Bounty",
+                price: 70,
+                originalPrice: 100,
+                discount: 30,
+                category: "vitamins",
+                image: "http://static.photos/cosmetic/640x360/109",
+                rating: 4.6,
+                reviews: 167,
+                badge: "للجمال",
+                badgeColor: "pink",
+                weight: "120 قرص"
+            },
+            {
+                id: 22,
+                name: "حمض فوليك B9 - Folic Acid",
+                brand: "Solgar",
+                price: 45,
+                originalPrice: 70,
+                discount: 36,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/110",
+                rating: 4.8,
+                reviews: 88,
+                badge: "للحوامل",
+                badgeColor: "purple",
+                weight: "250 قرص"
+            },
+            {
+                id: 23,
+                name: "حديد - Iron Supplement",
+                brand: "Nature Made",
+                price: 55,
+                originalPrice: 80,
+                discount: 31,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/111",
+                rating: 4.5,
+                reviews: 134,
+                badge: "للدم والطاقة",
+                badgeColor: "red",
+                weight: "180 قرص"
+            },
+            {
+                id: 24,
+                name: "مولتيفيتامين للرجال",
+                brand: "Optimum Nutrition",
+                price: 150,
+                originalPrice: 220,
+                discount: 32,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/112",
+                rating: 4.7,
+                reviews: 245,
+                badge: "شامل للرجال",
+                badgeColor: "blue",
+                weight: "60 قرص"
+            },
+            {
+                id: 25,
+                name: "مولتيفيتامين للنساء",
+                brand: "Nature's Way",
+                price: 145,
+                originalPrice: 210,
+                discount: 31,
+                category: "vitamins",
+                image: "http://static.photos/cosmetic/640x360/113",
+                rating: 4.8,
+                reviews: 189,
+                badge: "شامل للنساء",
+                badgeColor: "pink",
+                weight: "60 قرص"
+            },
+            {
+                id: 26,
+                name: "CoQ10 - كوينزيم كيو10",
+                brand: "Solgar",
+                price: 180,
+                originalPrice: 260,
+                discount: 31,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/114",
+                rating: 4.7,
+                reviews: 76,
+                badge: "للقلب والطاقة",
+                badgeColor: "accent",
+                weight: "60 كبسولة"
+            },
+            {
+                id: 27,
+                name: "كولاجين + فيتامين C",
+                brand: "Vital Proteins",
+                price: 165,
+                originalPrice: 230,
+                discount: 28,
+                category: "vitamins",
+                image: "http://static.photos/cosmetic/640x360/115",
+                rating: 4.6,
+                reviews: 203,
+                badge: "للبشرة والمفاصل",
+                badgeColor: "orange",
+                weight: "284 جم"
+            },
+            {
+                id: 28,
+                name: "فيتامين B6 - بيريدوكسين",
+                brand: "NOW Foods",
+                price: 50,
+                originalPrice: 75,
+                discount: 33,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/116",
+                rating: 4.5,
+                reviews: 67,
+                badge: "للأعصاب",
+                badgeColor: "yellow",
+                weight: "100 كبسولة"
+            },
+            {
+                id: 29,
+                name: "فيتامين B1 - ثيامين",
+                brand: "Solgar",
+                price: 48,
+                originalPrice: 70,
+                discount: 31,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/117",
+                rating: 4.4,
+                reviews: 45,
+                badge: "للتمثيل الغذائي",
+                badgeColor: "emerald",
+                weight: "100 كبسولة"
+            },
+            {
+                id: 30,
+                name: "اليود - Iodine",
+                brand: "NOW Foods",
+                price: 40,
+                originalPrice: 60,
+                discount: 33,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/118",
+                rating: 4.6,
+                reviews: 58,
+                badge: "للغدة الدرقية",
+                badgeColor: "blue",
+                weight: "90 قرص"
+            },
+            {
+                id: 31,
+                name: "السيلينيوم - Selenium",
+                brand: "Nature's Way",
+                price: 60,
+                originalPrice: 90,
+                discount: 33,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/119",
+                rating: 4.5,
+                reviews: 72,
+                badge: "مضاد أكسدة قوي",
+                badgeColor: "accent",
+                weight: "100 كبسولة"
+            },
+            {
+                id: 32,
+                name: "فيتامين B3 - النياسين",
+                brand: "Solgar",
+                price: 55,
+                originalPrice: 80,
+                discount: 31,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/120",
+                rating: 4.4,
+                reviews: 53,
+                badge: "للكوليسترول",
+                badgeColor: "red",
+                weight: "100 كبسولة"
+            },
+            {
+                id: 33,
+                name: "فيتامين B5 - حمض البانتوثنيك",
+                brand: "NOW Foods",
+                price: 52,
+                originalPrice: 78,
+                discount: 33,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/121",
+                rating: 4.3,
+                reviews: 41,
+                badge: "للغدد الكظرية",
+                badgeColor: "purple",
+                weight: "100 كبسولة"
+            },
+            {
+                id: 34,
+                name: "كروم - Chromium Picolinate",
+                brand: "Nature Made",
+                price: 45,
+                originalPrice: 65,
+                discount: 31,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/122",
+                rating: 4.5,
+                reviews: 86,
+                badge: "لسكر الدم",
+                badgeColor: "emerald",
+                weight: "120 قرص"
+            },
+            {
+                id: 35,
+                name: "مولتيفيتامين للأطفال",
+                brand: "L'il Critters",
+                price: 85,
+                originalPrice: 120,
+                discount: 29,
+                category: "vitamins",
+                image: "http://static.photos/education/640x360/123",
+                rating: 4.7,
+                reviews: 210,
+                badge: "للصغار 🧒",
+                badgeColor: "green",
+                weight: "90 جيلي"
+            },
+            {
+                id: 36,
+                name: "بروبيوتيك + فيتامينات",
+                brand: "Garden of Life",
+                price: 135,
+                originalPrice: 195,
+                discount: 31,
+                category: "vitamins",
+                image: "http://static.photos/medical/640x360/124",
+                rating: 4.8,
+                reviews: 156,
+                badge: "صحة الأمعاء",
+                badgeColor: "primary",
+                weight: "60 كبسولة"
+            }
+        ];
+
+        // ===== LOAD PRODUCTS FROM LOCALSTORAGE OR USE DEFAULTS =====
+        function loadProducts() {
+            const saved = localStorage.getItem('powerstore_products');
+            if (saved) {
+                try {
+                    return JSON.parse(saved);
+                } catch(e) {
+                    return [...defaultProducts];
+                }
+            }
+            return [...defaultProducts];
+        }
+
+        let products = loadProducts();
+
+        // ===== CART STATE =====
+        let cart = [];
+        let currentFilter = 'all';
+        let searchQuery = '';
+
+        // ===== RENDER PRODUCTS =====
+        function renderProducts() {
+            const grid = document.getElementById('products-grid');
+            const noResults = document.getElementById('no-results');
+            
+            let filtered = products;
+            
+            if (currentFilter !== 'all') {
+                filtered = filtered.filter(p => p.category === currentFilter);
+            }
+            
+            if (searchQuery) {
+                filtered = filtered.filter(p => 
+                    p.name.includes(searchQuery) || 
+                    p.brand.includes(searchQuery) || 
+                    p.category.includes(searchQuery)
+                );
+            }
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                noResults.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+            
+            noResults.classList.add('hidden');
+            
+            grid.innerHTML = filtered.map((product, index) => `
+                <div class="product-card bg-card border border-white/5 rounded-2xl overflow-hidden transition-all duration-300 slide-up" style="animation-delay: ${index * 0.05}s">
+                    <!-- Image -->
+                    <div class="relative overflow-hidden">
+                        <img src="${product.image}" alt="${product.name}" class="product-img w-full h-52 object-cover transition-transform duration-500">
+                        <!-- Discount Badge -->
+                        <div class="absolute top-3 right-3 bg-red-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg discount-badge shadow-lg">
+                            ${product.discount}% خصم
+                        </div>
+                        <!-- Product Badge -->
+                        <div class="absolute top-3 left-3 bg-${product.badgeColor}-500/20 border border-${product.badgeColor}-500/30 text-${product.badgeColor}-400 text-xs font-semibold px-3 py-1.5 rounded-lg backdrop-blur-sm">
+                            ${product.badge}
+                        </div>
+                        <!-- Quick Add -->
+                        <button onclick="addToCart(${product.id})" class="absolute bottom-3 left-3 bg-primary/90 hover:bg-primary text-white p-3 rounded-xl backdrop-blur-sm transition-all duration-300 hover:scale-110 shadow-lg">
+                            <i data-lucide="plus" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <!-- Info -->
+                    <div class="p-5 space-y-3">
+                        <p class="text-xs text-gray-500 font-semibold uppercase tracking-wider">${product.brand}</p>
+                        <h3 class="font-bold text-lg leading-tight line-clamp-2">${product.name}</h3>
+                        <div class="flex items-center gap-2">
+                            <div class="flex items-center gap-1">
+                                <i data-lucide="star" class="w-4 h-4 text-accent fill-accent"></i>
+                                <span class="text-sm font-semibold">${product.rating}</span>
+                            </div>
+                            <span class="text-xs text-gray-500">(${product.reviews} تقييم)</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs text-gray-400">
+                            <i data-lucide="weight" class="w-3.5 h-3.5"></i>
+                            <span>${product.weight}</span>
+                        </div>
+                        <!-- Price -->
+                        <div class="flex items-center justify-between pt-2 border-t border-white/5">
+                            <div>
+                                <span class="text-2xl font-black text-primary">${product.price}</span>
+                                <span class="text-sm text-gray-400"> ر.س</span>
+                                <div class="text-sm text-gray-500 line-through">${product.originalPrice} ر.س</div>
+                            </div>
+                            <div class="text-accent font-bold text-sm bg-accent/10 px-3 py-1 rounded-lg">
+                                وفّر ${product.originalPrice - product.price} ر.س
+                            </div>
+                        </div>
+                        <!-- Add to Cart Button -->
+                        <button onclick="addToCart(${product.id})" class="w-full bg-gradient-to-l from-primary to-emerald-600 text-white font-bold py-3 rounded-xl hover:shadow-lg hover:shadow-primary/20 transition-all duration-300 flex items-center justify-center gap-2 mt-2">
+                            <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                            أضف للسلة
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            lucide.createIcons();
+        }
+
+        // ===== FILTER PRODUCTS =====
+        function filterProducts(category) {
+            currentFilter = category;
+            
+            document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+            
+            renderProducts();
+        }
+
+        // ===== SEARCH PRODUCTS =====
+        function searchProducts() {
+            searchQuery = document.getElementById('search-input').value;
+            renderProducts();
+        }
+
+        // ===== ADD TO CART =====
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            const existingItem = cart.find(item => item.id === productId);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            
+            updateCartUI();
+            showToast(`✅ تمت إضافة "${product.name}" إلى السلة`);
+        }
+
+        // ===== REMOVE FROM CART =====
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCartUI();
+        }
+
+        // ===== UPDATE QUANTITY =====
+        function updateQuantity(productId, delta) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += delta;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                    return;
+                }
+            }
+            updateCartUI();
+        }
+
+        // ===== UPDATE CART UI =====
+        function updateCartUI() {
+            const badge = document.getElementById('cart-badge');
+            const itemsContainer = document.getElementById('cart-items');
+            const emptyCart = document.getElementById('empty-cart');
+            const footer = document.getElementById('cart-footer');
+            const totalEl = document.getElementById('cart-total');
+            const savingsEl = document.getElementById('cart-savings');
+            
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const totalSavings = cart.reduce((sum, item) => sum + ((item.originalPrice - item.price) * item.quantity), 0);
+            
+            // Badge
+            if (totalItems > 0) {
+                badge.classList.remove('hidden');
+                badge.textContent = totalItems;
+            } else {
+                badge.classList.add('hidden');
+            }
+            
+            // Cart Items
+            if (cart.length === 0) {
+                emptyCart.style.display = 'flex';
+                footer.classList.add('hidden');
+                // Clear only the cart item elements, not the empty state
+                const cartItemEls = itemsContainer.querySelectorAll('.cart-item');
+                cartItemEls.forEach(el => el.remove());
+            } else {
+                emptyCart.style.display = 'none';
+                footer.classList.remove('hidden');
+                
+                // Remove old items
+                const cartItemEls = itemsContainer.querySelectorAll('.cart-item');
+                cartItemEls.forEach(el => el.remove());
+                
+                // Add new items
+                cart.forEach(item => {
+                    const itemEl = document.createElement('div');
+                    itemEl.className = 'cart-item bg-darker border border-white/5 rounded-xl p-4 flex gap-4';
+                    itemEl.innerHTML = `
+                        <img src="${item.image}" alt="${item.name}" class="w-20 h-20 object-cover rounded-lg flex-shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="font-bold text-sm truncate">${item.name}</h4>
+                            <p class="text-xs text-gray-500">${item.brand}</p>
+                            <div class="flex items-center justify-between mt-2">
+                                <div class="flex items-center gap-2">
+                                    <button onclick="updateQuantity(${item.id}, -1)" class="w-7 h-7 bg-card rounded-lg flex items-center justify-center hover:bg-white/10 transition text-sm font-bold">-</button>
+                                    <span class="font-bold text-sm w-6 text-center">${item.quantity}</span>
+                                    <button onclick="updateQuantity(${item.id}, 1)" class="w-7 h-7 bg-card rounded-lg flex items-center justify-center hover:bg-white/10 transition text-sm font-bold">+</button>
+                                </div>
+                                <span class="font-bold text-primary text-sm">${item.price * item.quantity} ر.س</span>
+                            </div>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="p-1.5 hover:bg-red-500/10 rounded-lg transition self-start">
+                            <i data-lucide="trash-2" class="w-4 h-4 text-red-400"></i>
+                        </button>
+                    `;
+                    itemsContainer.appendChild(itemEl);
+                });
+                
+                totalEl.textContent = `${totalPrice} ر.س`;
+                savingsEl.textContent = `${totalSavings} ر.س`;
+            }
+            
+            lucide.createIcons();
+        }
+
+        // ===== TOGGLE CART =====
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            sidebar.classList.toggle('hidden');
+            document.body.style.overflow = sidebar.classList.contains('hidden') ? '' : 'hidden';
+        }
+
+        // ===== TOGGLE SEARCH =====
+        function toggleSearch() {
+            const searchBar = document.getElementById('search-bar');
+            searchBar.classList.toggle('hidden');
+            if (!searchBar.classList.contains('hidden')) {
+                document.getElementById('search-input').focus();
+            }
+        }
+
+        // ===== TOGGLE MOBILE MENU =====
+        function toggleMobileMenu() {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        }
+
+        // ===== TOAST NOTIFICATION =====
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'toast bg-card border border-white/10 rounded-xl px-5 py-3 shadow-2xl text-sm font-semibold max-w-xs';
+            toast.textContent = message;
+            container.appendChild(toast);
+            
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ===== COUNTDOWN TIMER =====
+        function startCountdown() {
+            const endDate = new Date();
+            endDate.setDate(endDate.getDate() + 3);
+            endDate.setHours(endDate.getHours() + 12);
+            endDate.setMinutes(endDate.getMinutes() + 45);
+            endDate.setSeconds(endDate.getSeconds() + 30);
+            
+            function update() {
+                const now = new Date();
+                const diff = endDate - now;
+                
+                if (diff <= 0) return;
+                
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                
+                document.getElementById('countdown-days').textContent = String(days).padStart(2, '0');
+                document.getElementById('countdown-hours').textContent = String(hours).padStart(2, '0');
+                document.getElementById('countdown-minutes').textContent = String(minutes).padStart(2, '0');
+                document.getElementById('countdown-seconds').textContent = String(seconds).padStart(2, '0');
+            }
+            
+            update();
+            setInterval(update, 1000);
+        }
+
+        // ===== CONTACT FORM =====
+        function handleContact(e) {
+            e.preventDefault();
+            showToast('✅ تم إرسال رسالتك بنجاح! سنتواصل معك قريباً');
+            e.target.reset();
+        }
+
+        // ===== CHECKOUT =====
+        function checkout() {
+            if (cart.length === 0) return;
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            showToast(`🎉 شكراً لك! إجمالي الطلب: ${total} ر.س`);
+            cart = [];
+            updateCartUI();
+            toggleCart();
+        }
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            renderProducts();
+            startCountdown();
+        });
+    </script>
+<script src="https://deepsite.hf.co/deepsite-badge.js"></script>
+</body>
+</html>
